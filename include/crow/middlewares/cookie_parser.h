@@ -246,13 +246,15 @@ namespace crow
             // cookie-string is a ';' separated list of cookie-pairs (RFC 6265 4.2.1),
             // so a pair has to be delimited before its '=' is looked for
             size_t pos = 0;
-            while (pos <= cookies_sv.size())
+            while (pos < cookies_sv.size())
             {
                 const size_t pos_semicolon = cookies_sv.find(';', pos);
+                // pair_end is an offset inside the view or its size, never npos
                 const size_t pair_end = pos_semicolon == std::string_view::npos ?
                                           cookies_sv.size() :
                                           pos_semicolon;
                 const std::string_view pair_sv = cookies_sv.substr(pos, pair_end - pos);
+                // either the start of the next pair or past the end, which ends the loop
                 pos = pair_end + 1;
 
                 // a pair without '=' is no cookie-pair, skip it instead of letting it
